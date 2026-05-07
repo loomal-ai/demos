@@ -1,0 +1,85 @@
+# Cloud Build pipeline — build the Loomal Store image and deploy it to Cloud Run.
+#
+# Single-container deploy: WordPress + MariaDB run inside one container.
+# Zero-secret-manager setup: every config value is a substitution variable
+# set in the Cloud Build trigger UI. Fine for demos with test keys.
+#
+# One-time setup (do these once in the Console, BEFORE triggering the build):
+#   1. Artifact Registry repo "loomal" in ${_REGION}.
+#   2. Grant the Cloud Build service account:
+#        roles/run.admin
+#        roles/iam.serviceAccountUser
+#        roles/artifactregistry.writer
+
+steps:
+
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - store/cloud-run/Dockerfile
+      - -t
+      - ${_IMAGE}
+      - store
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, '${_IMAGE}']
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --port=8080
+      - --cpu=2
+      - --memory=2Gi
+      - --min-instances=1
+      - --max-instances=3
+      - --timeout=300
+      - --clear-secrets
+      - --set-env-vars=WP_TITLE=${_WP_TITLE},WP_ADMIN_USER=${_WP_ADMIN_USER},WP_ADMIN_PASSWORD=${_WP_ADMIN_PASSWORD},WP_ADMIN_EMAIL=${_WP_ADMIN_EMAIL},STRIPE_TEST_PUBLISHABLE_KEY=${_STRIPE_TEST_PUBLISHABLE_KEY},STRIPE_TEST_SECRET_KEY=${_STRIPE_TEST_SECRET_KEY},SES_SMTP_HOST=${_SES_SMTP_HOST},SES_SMTP_PORT=${_SES_SMTP_PORT},SES_SMTP_USER=${_SES_SMTP_USER},SES_SMTP_PASSWORD=${_SES_SMTP_PASSWORD},SES_FROM_EMAIL=${_SES_FROM_EMAIL},SES_FROM_NAME=${_SES_FROM_NAME}
+
+images:
+  - ${_IMAGE}
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+# ----------------------------------------------------------------------------
+# Substitution variables — set these in the Cloud Build Trigger UI.
+# Every value goes here — no Secret Manager.
+#
+# Minimum set to fill in:
+#   _WP_ADMIN_PASSWORD        → WordPress admin password (your pick)
+#   _STRIPE_TEST_PUBLISHABLE_KEY  → pk_test_...  (optional)
+#   _STRIPE_TEST_SECRET_KEY       → sk_test_...  (optional)
+#   _SES_SMTP_USER            → AKIA… (optional, enables outbound mail)
+#   _SES_SMTP_PASSWORD        → SES SMTP password (optional)
+#   _SES_FROM_EMAIL           → verified SES sender (optional)
+#
+# Everything else has a sensible default below — override only if needed.
+# ----------------------------------------------------------------------------
+substitutions:
+  _SERVICE: loomal-store
+  _REGION: asia-southeast1
+  _IMAGE: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/loomal/shopping-demo:${SHORT_SHA}
+  _WP_TITLE: Loomal Store
+  _WP_ADMIN_USER: admin
+  _WP_ADMIN_PASSWORD: admin123
+  _WP_ADMIN_EMAIL: store@loomal.local
+  _STRIPE_TEST_PUBLISHABLE_KEY: ""
+  _STRIPE_TEST_SECRET_KEY: ""
+  _SES_SMTP_HOST: email-smtp.us-east-1.amazonaws.com
+  _SES_SMTP_PORT: "587"
+  _SES_SMTP_USER: ""
+  _SES_SMTP_PASSWORD: ""
+  _SES_FROM_EMAIL: ""
+  _SES_FROM_NAME: Loomal Store

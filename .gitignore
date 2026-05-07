@@ -1,0 +1,9 @@
+.env
+**/.env
+**/.venv/
+**/venv/
+owl/
+**/.playwright-mcp/
+**/__pycache__/
+*.pyc
+cloud-run/.env.cloud

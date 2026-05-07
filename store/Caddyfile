@@ -1,0 +1,9 @@
+# Caddy auto-fetches a Let's Encrypt cert for this domain on first start.
+# Requires:
+#  - DNS A record for the domain points to this VM
+#  - Ports 80 + 443 reachable from the internet
+#  - Cloudflare proxy turned OFF (grey cloud) so Let's Encrypt can validate
+{$DOMAIN} {
+    reverse_proxy wordpress:80
+    encode zstd gzip
+}
