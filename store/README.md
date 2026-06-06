@@ -1,13 +1,13 @@
-# Loomal Store — Autonomous Shopper Demo
+# Loomal Store — Seller Storefront Demo
 
-A self-contained WooCommerce storefront used to demo **Loomal MCP** driving
-an autonomous agent through the full e-commerce flow:
+A self-contained WooCommerce storefront — the **seller** side of a
+**Loomal MCP** demo. It stands up a real, agent-ready e-commerce flow:
 
 **signup → email verification → checkout → OTP / 3DS → signed receipt**
 
 Every step that typically blocks an AI agent (confirmation links, OTP codes,
-stored payment methods, auditable receipts) is handled by Loomal primitives
-— `mail_*`, `vault_*`, `calendar_*`, `identity_*`.
+stored payment methods, auditable receipts) is wired so it can be handled by
+Loomal primitives — `mail_*`, `vault_*`, `calendar_*`, `identity_*`.
 
 ## What spins up
 

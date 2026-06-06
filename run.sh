@@ -2,7 +2,6 @@
 # One-shot launcher for any Loomal use case.
 #
 #   ./run.sh                  → list available use cases
-#   ./run.sh shopper          → run the autonomous shopper
 #   ./run.sh heroku-login     → run the autonomous Heroku login
 #
 # On first run it creates a shared venv at demo/.venv, installs deps, and
